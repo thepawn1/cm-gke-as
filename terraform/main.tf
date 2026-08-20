@@ -66,14 +66,19 @@ resource "google_project_service" "iam" {
   disable_on_destroy = false
 }
 
+resource "google_project_service" "aiplatform" {
+  service            = "aiplatform.googleapis.com"
+  disable_on_destroy = false
+}
+
 # ---------------------------------------------------------
 # Random suffix for globally unique bucket names
 # ---------------------------------------------------------
-#resource "random_string" "bucket_suffix" {
-#  length  = 6
-#  special = false
-#  upper   = false
-#}
+resource "random_string" "bucket_suffix" {
+  length  = 6
+  special = false
+  upper   = false
+}
 # ---------------------------------------------------------
 # Timestamp suffix for globally unique names
 # ---------------------------------------------------------
@@ -251,11 +256,11 @@ resource "google_container_cluster" "autopilot_cluster" {
   # According to docs, Agent sandbox is an addon or cluster setting.
   # If it's not yet in the TF provider, we might have to use local-exec or beta provider attributes.
   # Wait, docs say: "gcloud beta container clusters create-auto ... --enable-agent-sandbox"
-  
+
   # For Terraform, let's try the settings. If not natively supported, we'll use a local-exec provisioner to update it.
   # We will just deploy a standard Autopilot cluster and use a local-exec script to ensure Agent Sandbox is enabled,
   # or rely on the beta provider's secret/advanced fields if they exist.
-  
+
   ip_allocation_policy {
     cluster_secondary_range_name  = google_compute_subnetwork.subnet.secondary_ip_range[0].range_name
     services_secondary_range_name = google_compute_subnetwork.subnet.secondary_ip_range[1].range_name
@@ -347,3 +352,11 @@ resource "google_project_iam_member" "codemender_storage_admin" {
   role    = "roles/storage.admin"
   member  = "serviceAccount:${google_service_account.codemender_sa.email}"
 }
+
+# Grant Vertex AI User role to Codemender Service Account
+resource "google_project_iam_member" "codemender_vertex_user" {
+  project = var.project_id
+  role    = "roles/aiplatform.user"
+  member  = "serviceAccount:${google_service_account.codemender_sa.email}"
+}
+
