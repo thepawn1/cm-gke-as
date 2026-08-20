@@ -11,13 +11,29 @@ PREFIX=${PREFIX:-cm-sandbox}
 REPO_NAME="${PREFIX}-repo"
 IMAGE_NAME="${LOCATION}-docker.pkg.dev/${PROJECT_ID}/${REPO_NAME}/codemender-worker:latest"
 
-echo "Authenticating Docker to Artifact Registry..."
-gcloud auth configure-docker ${LOCATION}-docker.pkg.dev --quiet
+# Detect container runtime (podman or docker)
+CONTAINER_CLI="${CONTAINER_CLI:-$(command -v podman || command -v docker)}"
 
-echo "Building Docker image..."
-docker build -t ${IMAGE_NAME} .
+if [ -z "$CONTAINER_CLI" ]; then
+  echo "Error: Neither podman nor docker was found in PATH."
+  exit 1
+fi
 
-echo "Pushing Docker image to Artifact Registry..."
-docker push ${IMAGE_NAME}
+CLI_NAME="$(basename "${CONTAINER_CLI}")"
+echo "Using container tool: ${CLI_NAME} (${CONTAINER_CLI})"
+
+echo "Authenticating ${CLI_NAME} to Artifact Registry (${LOCATION}-docker.pkg.dev)..."
+if [ "${CLI_NAME}" = "podman" ]; then
+  export REGISTRY_AUTH_FILE="${XDG_RUNTIME_DIR:-/tmp}/containers-auth-${USER:-user}.json"
+  gcloud auth print-access-token | "${CONTAINER_CLI}" login -u oauth2accesstoken --password-stdin "https://${LOCATION}-docker.pkg.dev"
+else
+  gcloud auth configure-docker "${LOCATION}-docker.pkg.dev" --quiet
+fi
+
+echo "Building container image..."
+"${CONTAINER_CLI}" build -t "${IMAGE_NAME}" .
+
+echo "Pushing container image to Artifact Registry..."
+"${CONTAINER_CLI}" push "${IMAGE_NAME}"
 
 echo "Successfully built and pushed ${IMAGE_NAME}"

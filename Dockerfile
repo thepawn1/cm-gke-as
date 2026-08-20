@@ -27,14 +27,13 @@ RUN mkdir -p /workspace && chown codemender:codemender /workspace
 
 WORKDIR /opt/codemender
 
-# Copy the codemender zip file (must be in the same directory as the Dockerfile during build)
-COPY codemender-cli-v0.1.0-20260515-vMvg-916238397.zip .
-
-# Unzip the client and adjust permissions
-RUN unzip codemender-cli-v0.1.0-20260515-vMvg-916238397.zip && \
-    rm codemender-cli-v0.1.0-20260515-vMvg-916238397.zip && \
-    ln -s /opt/codemender/codemender-cli-v0.1.0-20260515-vMvg-916238397/linux-amd64/cm-linux /usr/local/bin/cm && \
-    chown -R codemender:codemender /opt/codemender
+# Download and install the latest stable codemender CLI
+RUN tmp_dir="$(mktemp -d)" && \
+    curl -fsSL -o "$tmp_dir/cm-linux-amd64.zip" \
+    "https://artifactregistry.googleapis.com/download/v1/projects/cmoc-prod/locations/us/repositories/codemender-cli-production/files/cm%3Astable%3Acm-linux-amd64.zip:download?alt=media" && \ 
+    unzip -q "$tmp_dir/cm-linux-amd64.zip" -d "$tmp_dir" && \            
+    install -m 755 "$tmp_dir/cm" /usr/local/bin/cm && \
+    rm -rf "$tmp_dir"
 
 # Switch to the non-root user
 USER codemender
