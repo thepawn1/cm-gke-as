@@ -4,4 +4,5 @@ metadata:
   name: codemender-sa
   namespace: default
   annotations:
-    iam.gke.io/gcp-service-account: "cm-sandbox-sa@${PROJECT_ID}.iam.gserviceaccount.com"
+    iam.gke.io/gcp-service-account: "${PREFIX}-sa@${PROJECT_ID}.iam.gserviceaccount.com"
+
