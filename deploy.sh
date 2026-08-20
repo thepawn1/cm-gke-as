@@ -7,7 +7,7 @@ if [ -z "$PROJECT_ID" ]; then
 fi
 
 export LOCATION=${LOCATION:-us-central1}
-export PREFIX=${PREFIX:-cm-sandbox-repo}
+export PREFIX=${PREFIX:-cm-sandbox}
 
 echo "======================================"
 echo "1. Applying Terraform Configuration"
@@ -25,7 +25,7 @@ else
   exit 1
 fi
 set -e
-if ls ./terraform/*.auto.tfvars 1> /dev/null 2>&1; then
+if ls ./*.auto.tfvars 1> /dev/null 2>&1; then
   echo "Found .auto.tfvars file(s), running without explicit vars..."
   terraform apply -auto-approve
 else
@@ -43,7 +43,7 @@ echo "======================================"
 echo "======================================"
 echo "3. Fetching GKE Credentials"
 echo "======================================"
-CLUSTER_NAME="${PREFIX}-cluster"
+CLUSTER_NAME=$(cd terraform && terraform output -raw cluster_name 2>/dev/null || echo "${PREFIX}-cluster")
 echo "Checking for gke-gcloud-auth-plugin..."
         if ! gcloud components list | grep -q "gke-gcloud-auth-plugin"; then
             echo "Installing gke-gcloud-auth-plugin..."

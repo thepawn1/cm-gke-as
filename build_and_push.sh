@@ -7,7 +7,7 @@ if [ -z "$PROJECT_ID" ]; then
 fi
 
 LOCATION=${LOCATION:-us-central1}
-PREFIX=${PREFIX:-cm-sandbox-repo}
+PREFIX=${PREFIX:-cm-sandbox}
 REPO_NAME="${PREFIX}-repo"
 IMAGE_NAME="${LOCATION}-docker.pkg.dev/${PROJECT_ID}/${REPO_NAME}/codemender-worker:latest"
 
