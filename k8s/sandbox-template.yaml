@@ -18,9 +18,6 @@ spec:
       containers:
       - args:
         - |
-          # Symlink the binary for easier access
-          ln -sf /opt/codemender/codemender-cli-v0.1.0-20260515-vMvg-916238397/linux-amd64/cm-linux /usr/local/bin/cm
-          
           # Initialize workspace if not already present
           if [ ! -d "/home/codemender/.codemender" ]; then
             /usr/local/bin/cm init
@@ -33,8 +30,11 @@ spec:
         command:
         - /bin/sh
         - -c
-        image: ${LOCATION}-docker.pkg.dev/${PROJECT_ID}/cm-sandbox-repo/codemender-worker:latest 
+        image: ${LOCATION}-docker.pkg.dev/${PROJECT_ID}/${PREFIX}-repo/codemender-worker:latest 
         name: codemender-worker
+        env:
+        - name: CM_DISABLE_SANDBOX
+          value: "true"
         resources:
           limits:
             cpu: 1000m
