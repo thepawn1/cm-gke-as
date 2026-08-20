@@ -5,8 +5,8 @@ metadata:
   namespace: default
 data:
   config.yaml: |
-    server:
-      endpoint: "codemender.pa.googleapis.com:443"
+    # server:
+    #   endpoint: "codemender.pa.googleapis.com:443"
     scan:
       extensions:
         include: [".py", ".java", ".go", ".js", ".ts", ".c", ".cc", ".cpp", ".h", ".rb", ".php"]
@@ -19,4 +19,12 @@ data:
       confirm_commands: false
       confirm_writes: false
     vcs:
-      type: "git"
+      type: custom
+      commands:
+        reset: "true"
+        status: "echo ''"
+        diff: "echo ''"
+        stage: "true"
+    sandbox:
+      enabled: false
+
